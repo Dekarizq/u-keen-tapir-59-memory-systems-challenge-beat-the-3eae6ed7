@@ -116,12 +116,19 @@ function damerau1(a, b) {
       a[diffs[0]] === b[diffs[1]] && a[diffs[1]] === b[diffs[0]];
   }
   const s = la < lb ? a : b, l = la < lb ? b : a;
-  let i = 0, j = 0, skipped = false;
+  let i = 0, j = 0, skipped = false, skipJ = -1;
   while (i < s.length && j < l.length) {
     if (s[i] === l[j]) { i++; j++; }
-    else if (!skipped) { skipped = true; j++; }
+    else if (!skipped) { skipped = true; skipJ = j; j++; }
     else return false;
   }
+  // A one-letter difference that is only the longer word's final letter is
+  // a plural/singular pair (errors/error), not a typo: the data's real
+  // typos edit a middle letter (moongoose, eror, reedus), while its plural
+  // traps sit at the end. So reject only when the skipped letter itself
+  // was the final letter, or the leftover letter is.
+  if (skipped && skipJ === l.length - 1) return false;
+  if (!skipped && j < l.length) return false;
   return true;
 }
 
